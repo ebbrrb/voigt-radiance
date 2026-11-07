@@ -1,0 +1,166 @@
+{
+  "schema": 2,
+  "scope": "current transient raw CPU/GPU and research HAPI physical preparation sources; no kernel arithmetic changes",
+  "files": [
+    {
+      "name": "GAASOpenCL.py",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/GAASOpenCL.py",
+      "original": {
+        "bytes": 38793,
+        "sha256": "da17c9320386cae018118c978960d5c63731bd1c24f9cfddddc53dae8b0f1afa"
+      },
+      "packaged": {
+        "bytes": 39038,
+        "sha256": "c78d19bf99dd262718c06c17e6f46c8546cee9ffdbe21fda53a3ab738f09aa1b"
+      },
+      "adaptations": [
+        "normalize Python newlines",
+        "remove unused matplotlib import",
+        "quote include directory and fix precision options; reject build-option overrides"
+      ]
+    },
+    {
+      "name": "grid_utils.py",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/grid_utils.py",
+      "original": {
+        "bytes": 5641,
+        "sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909"
+      },
+      "packaged": {
+        "bytes": 5641,
+        "sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "Gaas.c",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/Gaas.c",
+      "original": {
+        "bytes": 98437,
+        "sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b"
+      },
+      "packaged": {
+        "bytes": 98437,
+        "sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "Gaas.h",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/Gaas.h",
+      "original": {
+        "bytes": 12638,
+        "sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96"
+      },
+      "packaged": {
+        "bytes": 12638,
+        "sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "clComplex.h",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/clComplex.h",
+      "original": {
+        "bytes": 4599,
+        "sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811"
+      },
+      "packaged": {
+        "bytes": 4599,
+        "sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "raw_block_split.py",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/raw_block_split.py",
+      "original": {
+        "bytes": 25272,
+        "sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c"
+      },
+      "packaged": {
+        "bytes": 25272,
+        "sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "raw_block_split.cl",
+      "directory": "opencl",
+      "source": "src/gaas/pyOpenclVersion/opencl/raw_block_split.cl",
+      "original": {
+        "bytes": 7289,
+        "sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a"
+      },
+      "packaged": {
+        "bytes": 7289,
+        "sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "grid.py",
+      "directory": "physical",
+      "source": "spectral/core/grid.py",
+      "original": {
+        "bytes": 5490,
+        "sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15"
+      },
+      "packaged": {
+        "bytes": 5490,
+        "sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "windowing.py",
+      "directory": "physical",
+      "source": "spectral/core/windowing.py",
+      "original": {
+        "bytes": 7373,
+        "sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011"
+      },
+      "packaged": {
+        "bytes": 7373,
+        "sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "linestrength.py",
+      "directory": "physical",
+      "source": "spectral/core/linestrength.py",
+      "original": {
+        "bytes": 18254,
+        "sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3"
+      },
+      "packaged": {
+        "bytes": 18254,
+        "sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3"
+      },
+      "adaptations": []
+    },
+    {
+      "name": "par_parser.py",
+      "directory": "physical",
+      "source": "spectral/core/pipeline.py",
+      "original": {
+        "bytes": 73962,
+        "sha256": "9658085abe1f91d9cd59b87d8655a15095004fbf60bc9ca7eb419acb7c1dcb2e"
+      },
+      "packaged": {
+        "bytes": 2660,
+        "sha256": "64ce38ce6c2f0cd06049621727ac6104bedf892c7c6f0317ea00eeb1289844cb"
+      },
+      "adaptations": [
+        "extract the two PAR identity/numeric parsing definitions unchanged; exclude research backend imports"
+      ]
+    }
+  ]
+}

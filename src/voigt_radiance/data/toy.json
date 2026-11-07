@@ -1,0 +1,7 @@
+{
+  "scope": "Synthetic prepared integrated optical-depth areas; no database or experimental provenance claim",
+  "fields": ["integratedArea", "transWavenum", "gammaD", "gamma0"],
+  "units": ["cm^-1", "cm^-1", "cm^-1 Gaussian HWHM", "cm^-1 Lorentz HWHM"],
+  "grid": {"start": 2149.0, "end": 2151.0, "step": 0.002},
+  "features": [[0.012, 2149.82, 0.006, 0.045], [0.035, 2149.935, 0.0065, 0.050], [0.021, 2150.020, 0.0062, 0.042], [0.054, 2150.145, 0.007, 0.055], [0.016, 2150.235, 0.0068, 0.047], [0.042, 2150.36, 0.0061, 0.049], [0.028, 2150.51, 0.0066, 0.044], [0.019, 2150.67, 0.0064, 0.046], [0.031, 2150.79, 0.0063, 0.052], [0.023, 2150.91, 0.0067, 0.048]]
+}

@@ -1,0 +1,9 @@
+# LOCAL DRAFT: creator list and publication destination await author confirmation.
+# Not ready for publication or citation-schema acceptance until authors are supplied.
+cff-version: 1.2.0
+message: "Unpublished local candidate; final software citation metadata is pending author confirmation. Attribute inherited GAAS and third-party code as recorded in the notices."
+type: software
+title: "voigt-radiance: finite-support Voigt spectra and multilayer LTE radiance"
+version: 0.1.0
+license: MIT
+abstract: "CPU and OpenCL evaluation, local PAR physical preparation, coordinate conversion and multilayer LTE radiance."
