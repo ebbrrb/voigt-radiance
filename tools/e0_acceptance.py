@@ -114,10 +114,16 @@ def run_acceptance(output, *, gpu=False):
                       "GAAS_OCL_DEVICE", "GAAS_OCL_DEVICE_TYPE", "GAAS_OCL_FINITE_MATH_ONLY",
                       "GAAS_OCL_EXTRA_BUILD_OPTIONS", "PYOPENCL_BUILD_OPTIONS")}, checks=[],
                   pending=["User CO2 and CH4 real-PAR smoke tests", "Review and freeze a final release commit/tag",
-                           "Resolve or separately measure GPU reinitialisation before E1-E8 timing"])
+                           "Independent review of actual-device startup/cache evidence and final timing protocol"])
     if not gpu:
         record["pending"].insert(0, "User --gpu fixture gate on an actual GPU")
     try:
+        if gpu:
+            if not record["checkout"].get("commit") or record["checkout"].get("status_porcelain") != "":
+                raise RuntimeError("GPU acceptance requires a clean committed source candidate")
+            from voigt_radiance.gpu_runtime import clear_cache
+            clear_cache()
+        seen_backends, runtime_id = set(), None
         for case_id, features, grid in fixtures():
             options = dict(**grid, wing_mode="absolute", wing_abs_cm=25.)
             cpu = compute_prepared(features, backend="cpu", **options)
@@ -138,20 +144,53 @@ def run_acceptance(output, *, gpu=False):
                     device = result.metadata.get("device", {})
                     if result.metadata.get("execution") != "computed" or device.get("type") != "GPU":
                         raise AssertionError("GPU gate requires a completed actual GPU execution")
+                    record["gpu_executed"] = True
                     expected_backend = "opencl_transient_" + backend.removeprefix("gpu-")
                     if result.metadata.get("actual_backend") != expected_backend:
                         raise AssertionError(f"Requested {backend}, but actual backend was {result.metadata.get('actual_backend')}")
-                    record["gpu_executed"] = True
+                    runtime = result.metadata.get("gpu_runtime", {})
+                    first = backend not in seen_backends
+                    if runtime.get("cache_hit") is not (runtime_id is not None):
+                        raise AssertionError("Unexpected context/program reuse across GPU calls")
+                    if runtime_id is None:
+                        runtime_id = runtime.get("runtime_id")
+                    if runtime_id is None or runtime.get("runtime_id") != runtime_id:
+                        raise AssertionError("Synthetic calls did not reuse one runtime")
+                    if runtime.get("first_call") is not first or result.metadata.get("benchmark_eligible") is not (not first):
+                        raise AssertionError("First scientific call was not separated from timing eligibility")
+                    probe = runtime.get("startup_probe", {})
+                    if (runtime.get("startup_complete") is not True
+                            or runtime.get("startup_contract") != "context_program_and_first_allocation_probe_v1"
+                            or runtime.get("startup_in_this_call") is not (not runtime["cache_hit"])
+                            or runtime.get("startup_probe_in_this_call") is not (not runtime["cache_hit"])
+                            or probe.get("blocking_copy") is not True
+                            or probe.get("scientific_kernel_executed") is not False or probe.get("bytes") != 8
+                            or probe.get("dtype") != "float64" or probe.get("queue_finished") is not True
+                            or probe.get("released") is not True or runtime.get("scientific_buffers_cached") is not False):
+                        raise AssertionError("Declared startup probe or transient-buffer contract was not satisfied")
+                    for key in ("t_compute_s", "t_startup_s", "audit_wall_s", "compute_wall_s"):
+                        value = result.metadata.get(key)
+                        if value is None or not math.isfinite(value) or value < 0.:
+                            raise AssertionError(f"Missing or invalid measured timing field: {key}")
+                    if runtime["cache_hit"] and result.metadata["t_startup_s"] != 0.:
+                        raise AssertionError("Startup was charged again on a cache hit")
+                    seen_backends.add(backend)
                     error = peak_error(result.values, cpu.values)
                     passed = np.array_equal(result.grid, cpu.grid) and error <= THRESHOLD
                     row = dict(case_id=case_id, method=backend, ref_id="cpu_neumaier", metric="E_peak",
                                value=error, passed=bool(passed), device=device,
                                actual_backend=result.metadata["actual_backend"],
+                               runtime=runtime, runtime_contract_passed=True,
                                build_options=result.metadata["build_options"],
                                files=save_result(output, case_id, backend, result))
                     record["checks"].append(row)
                     if not passed:
                         raise AssertionError(f"{case_id}: {backend} E_peak={error} exceeds {THRESHOLD}")
+        if gpu:
+            record["checkout_after"] = source_checkout()
+            if (record["checkout_after"].get("commit") != record["checkout"].get("commit")
+                    or record["checkout_after"].get("status_porcelain") != ""):
+                raise RuntimeError("Source candidate changed during GPU acceptance")
         record["cpu_synthetic_passed"] = True
         record["gpu_fixture_gate_passed"] = True if gpu else None
         record["status"] = "gpu_fixture_passed_e0_pending" if gpu else "cpu_passed_gpu_not_run"

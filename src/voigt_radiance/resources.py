@@ -30,7 +30,7 @@ def source_identity():
         if actual != record["packaged"]:
             raise RuntimeError(f"Installed computation resource changed: {record['name']}")
         installed[record["name"]] = dict(resource=str(resource), **actual)
-    for name in ("raw.py", "cli.py", "resources.py", "parallel.py", "radiance.py", "coordinates.py", "physical.py"):
+    for name in ("__init__.py", "raw.py", "gpu_runtime.py", "parsed.py", "cli.py", "resources.py", "parallel.py", "radiance.py", "coordinates.py", "physical.py"):
         item = root.joinpath(name)
         if item.is_file():
             data = item.read_bytes()

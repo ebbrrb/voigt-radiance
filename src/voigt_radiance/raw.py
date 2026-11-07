@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import importlib
 import os
 import platform
 import time
@@ -13,6 +12,7 @@ from threadpoolctl import threadpool_limits, threadpool_info
 
 from ._vendor.opencl.grid_utils import canonical_wavenumber_grid
 from .resources import array_identity, source_identity
+from . import gpu_runtime
 
 FIELDS = ("integratedArea", "transWavenum", "gammaD", "gamma0")
 RAW_DTYPE = np.dtype([(name, "<f8") for name in FIELDS])
@@ -99,16 +99,17 @@ def cpu_spectrum_on_grid(features, grid, *, wing_mode="relative", wing_halfwidth
 
 def compute_prepared(features, *, start, end, step, backend="gpu-atomic", wing_mode="relative",
                      wing_halfwidth_mult=50., wing_abs_cm=50., workers=1, cpu_pool=None):
-    """Compute integrated-optical-depth prepared lines, without physical fitting.
+    """Prepared arrays to completed host optical depth with explicit phase timing.
 
-    The default is gpu-atomic; CPU-only callers must request backend="cpu".
-    The legacy atomic and block names remain aliases for the GPU backends.
-    Empty input returns the requested zero spectrum without initializing OpenCL.
-    Such a result records execution='empty_input' and is not a GPU execution test.
-    A supplied PreparedCPUPool must have the same worker count and is not closed
-    by this call. With workers=1 and no pool, CPU execution remains in-process.
+    GPU context/program state is process-local and reusable; scientific buffers,
+    block candidates and grids are rebuilt on every call. ``t_compute_s`` sums
+    directly measured phases in this call, excluding startup, source/hash audit,
+    lock waiting and owned CPU-pool teardown. ``compute_wall_s`` retains the
+    inclusive public-call meaning. The first scientific GPU call per backend
+    and runtime must be excluded from benchmarks, followed by explicit warmups.
     """
     started = time.perf_counter()
+    input_started = time.perf_counter()
     values = validate_features(features)
     grid = canonical_wavenumber_grid(start, end, step)
     widths = line_halfwidths(values, wing_mode, wing_halfwidth_mult, wing_abs_cm)
@@ -124,8 +125,11 @@ def compute_prepared(features, *, start, end, step, backend="gpu-atomic", wing_m
         from .parallel import PreparedCPUPool
         if mode != "cpu" or not isinstance(cpu_pool, PreparedCPUPool) or cpu_pool.workers != workers:
             raise ValueError("cpu_pool must match a CPU backend and its requested worker count")
-    sources = source_identity()
     kwargs = dict(wing_mode=wing_mode, wing_halfwidth_mult=wing_halfwidth_mult, wing_abs_cm=wing_abs_cm)
+    phases = dict(input_validation_grid_support=time.perf_counter() - input_started,
+                  runtime_control=0., prepared_to_host=0., output_validation=0.)
+    audit_started = time.perf_counter()
+    sources = source_identity()
     info = dict(requested_backend={"atomic": "gpu-atomic", "block": "gpu-block"}.get(mode, mode),
                 backend_argument=requested, workers_requested=int(workers), source_identity=sources,
                 features=array_identity(values), grid=array_identity(grid), line_halfwidths=array_identity(widths),
@@ -134,52 +138,107 @@ def compute_prepared(features, *, start, end, step, backend="gpu-atomic", wing_m
                 wing=kwargs, certified=False, ML=False, shortcut=False, finite_math_only=False,
                 python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
                 scope="Prepared integrated-optical-depth Voigt only; no PAR, TIPS, isotope, physical-source or instrument preparation")
+    fingerprint = tuple(sorted((name, item["sha256"]) for name, item in sources["installed"].items()))
+    audit_s = time.perf_counter() - audit_started
+    info.update(t_startup_s=0., startup_in_this_call=False, startup_complete=True,
+                startup_contract="no_startup_required", first_call=False, lock_wait_wall_s=0.,
+                teardown_wall_s=0., benchmark_eligible=True)
     if values.shape[0] == 0:
+        compute_started = time.perf_counter()
         output = np.zeros_like(grid)
-        info.update(actual_backend="none", execution="empty_input", workers_used=0)
+        phases["prepared_to_host"] = time.perf_counter() - compute_started
+        info.update(actual_backend="none", execution="empty_input", workers_used=0, benchmark_eligible=False)
     elif mode == "cpu":
-        from .parallel import available_cpu_count
+        from .parallel import available_cpu_count, PreparedCPUPool
         if workers == 1 and cpu_pool is None:
+            compute_started = time.perf_counter()
             with threadpool_limits(limits=1):
                 output = cpu_spectrum_on_grid(values, grid, **kwargs)
+            phases["prepared_to_host"] = time.perf_counter() - compute_started
+            audit_started = time.perf_counter()
+            with threadpool_limits(limits=1):
                 libraries = threadpool_info()
             info.update(actual_backend="scipy_voigt_neumaier_serial", execution="computed",
                         workers_started=0, workers_used=1, worker_pids=[], parent_pid=os.getpid(),
                         execution_pids=[os.getpid()], inner_threads=1, thread_libraries=libraries,
                         available_logical_cpus=available_cpu_count(), system_logical_cpus=os.cpu_count(),
                         pool_startup_wall_s=0., reused_pool=False)
+            audit_s += time.perf_counter() - audit_started
         else:
-            from .parallel import cpu_spectrum_parallel
-            output, execution = cpu_spectrum_parallel(values, grid, workers=int(workers),
-                                                      pool=cpu_pool, return_metadata=True, **kwargs)
-            info.update(execution)
+            owned = cpu_pool is None
+            pool = cpu_pool
+            if owned:
+                startup_started = time.perf_counter()
+                pool = PreparedCPUPool(int(workers))
+                info["t_startup_s"] = time.perf_counter() - startup_started
+                info["startup_in_this_call"] = True
+            try:
+                compute_started = time.perf_counter()
+                output, execution = pool.compute(values, grid, return_metadata=True, **kwargs)
+                phases["prepared_to_host"] = time.perf_counter() - compute_started
+                info.update(execution)
+                first = not execution["reused_pool"]
+                if not owned:
+                    # This is a once-only receipt for construction outside this
+                    # call; it is never subtracted from either measured interval.
+                    info["t_startup_s"] = execution["pool_startup_wall_s"] if first else 0.
+                info.update(first_call=first, benchmark_eligible=not first,
+                    startup_contract="spawned_cpu_workers_ready_v1",
+                    startup_origin="owned_pool_this_call" if owned else "supplied_pool_created_before_call")
+            finally:
+                if owned:
+                    teardown_started = time.perf_counter()
+                    pool.close()
+                    info["teardown_wall_s"] = time.perf_counter() - teardown_started
     else:
         if grid.size > np.iinfo(np.int32).max:
             raise ValueError("The packaged raw OpenCL API requires an int32 grid count")
-        api_module = importlib.import_module("voigt_radiance._vendor.opencl.GAASOpenCL")
-        api = api_module.Gaas_OCL_API()
-        device = api.get_active_device_info()
-        if device["type"] != "GPU":
-            raise RuntimeError("An explicit GPU backend requires an actual GPU device")
-        packed = np.empty(values.shape[0], dtype=RAW_DTYPE)
-        for i, name in enumerate(FIELDS):
-            packed[name] = values[:, i]
-        if mode == "atomic":
-            actual_grid, output, timing = api.voigtSim_raw(packed, float(start), float(step), float(end), **kwargs, return_timing=True)
-        elif mode == "block":
-            actual_grid, output, timing = api.voigtSim_raw_blockdriven(packed, float(start), float(step), float(end),
-                **kwargs, profile_mode="faddeeva", block_size=256, return_timing=True)
-        api.queue.finish()
-        if not np.array_equal(actual_grid, grid):
-            raise RuntimeError("GPU returned coordinates different from the declared actual grid")
-        options = api.prg.get_build_info(api.ctx.devices[0], api_module.cl.program_build_info.OPTIONS)
-        if "-cl-finite-math-only" in options or "-DGAAS_FADDEEVA_FAR_WING_SHORTCUT=0" not in options:
-            raise RuntimeError("The executed OpenCL build does not match fixed H precision options")
-        info.update(actual_backend=f"opencl_transient_{mode}", execution="computed", device=device,
-                    build_options=options, pyopencl=api_module.cl.__version__, api_module=api_module.__file__,
-                    timing=timing, workers_used=1)
+        with gpu_runtime.acquire_runtime(mode, source_fingerprint=fingerprint) as lease:
+            api = lease.api
+            if lease.device["type"] != "GPU":
+                raise RuntimeError("An explicit GPU backend requires an actual GPU device")
+            compute_started = time.perf_counter()
+            packed = np.empty(values.shape[0], dtype=RAW_DTYPE)
+            for i, name in enumerate(FIELDS):
+                packed[name] = values[:, i]
+            if mode == "atomic":
+                actual_grid, output, timing = api.voigtSim_raw(packed, float(start), float(step), float(end),
+                    **kwargs, return_timing=True)
+            else:
+                actual_grid, output, timing = api.voigtSim_raw_blockdriven(packed, float(start), float(step), float(end),
+                    **kwargs, profile_mode="faddeeva", block_size=256, use_metadata_cache=False,
+                    use_grid_cache=False, return_timing=True)
+            api.queue.finish()
+            if not np.array_equal(actual_grid, grid):
+                raise RuntimeError("GPU returned coordinates different from the declared actual grid")
+            if output.shape != grid.shape or not np.all(np.isfinite(output)):
+                raise FloatingPointError("Spectrum shape or finite-value check failed")
+            phases["prepared_to_host"] = time.perf_counter() - compute_started
+            phases["runtime_control"] = lease.metadata["control_wall_s"]
+            audit_s += lease.metadata["module_load_wall_s"]
+            info.update(actual_backend=f"opencl_transient_{mode}", execution="computed", device=lease.device,
+                        build_options=lease.build_options, pyopencl=lease.module.cl.__version__,
+                        api_module=lease.module.__file__, timing=timing, workers_used=1,
+                        gpu_runtime=dict(lease.metadata), t_startup_s=lease.metadata["t_startup_s"],
+                        startup_in_this_call=lease.metadata["startup_in_this_call"],
+                        startup_contract=lease.metadata["startup_contract"],
+                        startup_complete=lease.metadata["startup_complete"], first_call=lease.metadata["first_call"],
+                        lock_wait_wall_s=lease.metadata["lock_wait_wall_s"],
+                        benchmark_eligible=not lease.metadata["first_call"],
+                        transient_scope="Scientific input/output buffers; context and program may be cached")
+    validation_started = time.perf_counter()
     if output.shape != grid.shape or not np.all(np.isfinite(output)):
         raise FloatingPointError("Spectrum shape or finite-value check failed")
-    info.update(output=array_identity(output), compute_wall_s=time.perf_counter() - started,
+    phases["output_validation"] = time.perf_counter() - validation_started
+    audit_started = time.perf_counter()
+    output_identity = array_identity(output)
+    audit_s += time.perf_counter() - audit_started
+    info.update(output=output_identity, t_compute_s=sum(phases.values()), compute_phases_s=phases,
+                audit_wall_s=audit_s,
+                compute_phase_scope="Prepared-array validation/grid/support, runtime control, packing, candidate construction, transient allocations, transfers, evaluation, host completion and output validation; excludes startup, source/hash audit, lock waiting and owned pool teardown",
+                audit_scope="Source identity file reads, input/output array identities, native GPU module import/lookup and CPU thread-library reporting",
+                first_call_scope="First successful scientific call for this GPU runtime/backend or CPU pool; serial CPU has no reusable runtime",
+                benchmark_eligibility_scope="Timing-boundary eligibility only; explicit protocol warmups, repetitions and numerical checks still required",
+                compute_wall_s=time.perf_counter() - started,
                 timing_scope="API validation, identities, grid, lazy initialization, compute and completed output; no file serialization")
     return SpectrumResult(grid=grid, values=output, metadata=info)

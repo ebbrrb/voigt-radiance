@@ -1,7 +1,7 @@
 {
   "candidate": "local unfrozen E0 candidate",
   "package_version": "0.2.0",
-  "date": "2026-11-07",
+  "date": "2026-11-08",
   "baseline": {
     "package_version": "0.1.0",
     "path": "release_candidates/revision13/voigt-radiance-0.1.0",
@@ -33,7 +33,7 @@
     {
       "relative": "__init__.py",
       "baseline_sha256": "56cc3a477b0255480d85663161209dfefa1efc2aaae7db95ba68143e1db0a952",
-      "candidate_sha256": "ad81cfcebe8ceec670b7edf862288143095bb090d73547e11d5dd1f7d364a34c",
+      "candidate_sha256": "e0d2a7b41c31b386b0901774a33b139661bc5edfd9decf8dff4e0b53dfe956c3",
       "byte_identical": false
     },
     {
@@ -145,15 +145,27 @@
       "byte_identical": true
     },
     {
+      "relative": "gpu_runtime.py",
+      "baseline_sha256": null,
+      "candidate_sha256": "61d0fcc484ddedd06767ef5441234dc3180cc811d8cbd9eba2742e4af214b704",
+      "byte_identical": false
+    },
+    {
       "relative": "parallel.py",
       "baseline_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
       "candidate_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
       "byte_identical": true
     },
     {
+      "relative": "parsed.py",
+      "baseline_sha256": null,
+      "candidate_sha256": "567390f17934b1cdfa6ea1b37664a3f2fc7f7bb198d43db0b22e0670f69db97a",
+      "byte_identical": false
+    },
+    {
       "relative": "physical.py",
       "baseline_sha256": "d728898ebdf30b3904041e66d262e04c3c9d0dadaaff6958f1544df2c87442eb",
-      "candidate_sha256": "b82a6dfba24cb7bd59718ba1231e6d284090dc53e350b6029c5646ef34cd5919",
+      "candidate_sha256": "c478514807097431b92bb21cec493a7410f919ea4619baebf13d7caa80845682",
       "byte_identical": false
     },
     {
@@ -165,24 +177,29 @@
     {
       "relative": "raw.py",
       "baseline_sha256": "986f6b868df9bd9015db0096c35a9e6a83255902bf272963020410518617963d",
-      "candidate_sha256": "44c1053d4d96f958b88338731c3dfb62352eac1be5714df649268f9ef3d2ccfa",
+      "candidate_sha256": "e90d2c622bd5b51e703f195a74def0b4ee87f69ad348ad32883faad568079cb2",
       "byte_identical": false
     },
     {
       "relative": "resources.py",
       "baseline_sha256": "6411c270d8c76fd891413395d08cb6b6dddc972e9feeb9666b7dc5f49990e1d5",
-      "candidate_sha256": "6411c270d8c76fd891413395d08cb6b6dddc972e9feeb9666b7dc5f49990e1d5",
-      "byte_identical": true
+      "candidate_sha256": "2d92baeec88ad52eaa660d9217f8d835dae9e2084461385cd5616190eabf2c20",
+      "byte_identical": false
     }
   ],
   "retained_computation_resources_byte_identical": true,
-  "gpu_context_cache": false,
-  "timing_compliance": "Pending; existing timers include repeated GPU setup, and physical timer also includes I/O",
+  "gpu_context_cache": true,
+  "timing_compliance": "Direct same-call phase timings and parsed-memory API implemented; CPU/mock tested and independently reviewed; target-device evidence pending.",
   "final_freeze": false,
-  "gpu_acceptance": "not run",
-  "real_data_smoke": "not run",
+  "gpu_acceptance": "Prior AMD synthetic gate passed only for commit 6c4581e2dca832b398290f1464c79a89f6a93679; this second-pass candidate still needs user RTX 5060 acceptance.",
+  "real_data_smoke": "Bounded source-fragment runner implemented and synthetic CPU/stub tested; actual CO2 and CH4 runs pending user execution.",
   "public_release": false,
   "doi": null,
   "citation_creators_confirmed": false,
-  "data": "synthetic fixtures only; no real PAR or measured-spectrum arrays"
+  "data": "synthetic fixtures only; no real PAR or measured-spectrum arrays",
+  "startup_contract": "context_program_and_first_allocation_probe_v1",
+  "startup_limit": "8-byte FP64 allocation/blocking copy/finish/release only; no spectral kernel. First scientific call per backend excluded, explicit warmups still required.",
+  "native_module_load_accounting": "module_load_wall_s is audited separately on both misses and hits, excluded from t_compute_s and t_startup_s",
+  "scientific_buffers_cached": false,
+  "parsed_input_api": true
 }

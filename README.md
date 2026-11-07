@@ -131,13 +131,41 @@ must choose a suitable end beyond it, as in the examples. `--output-unit um` or
 spectral-density Jacobian. Uniform wavelength or frequency target grids require
 `--backend cpu`. All fields are sorted together in converted output.
 
-The public GPU call currently creates an OpenCL context, queue and program on
-every invocation. `compute_wall_s` includes validation, hashing and this setup;
-`physical_end_to_end_wall_s` also includes file reading/parsing/hashing. These
-fields are **not** the dissertation's startup-excluding `t_compute` and `t_e2e`.
-No GPU context cache has been introduced. A benchmark must separately measure
-and disclose reinitialisation costs or implement and validate caching before
-E0 freeze. Do not relabel the current timers as compliant benchmark results.
+GPU calls reuse a process-local context and program, keyed by the actual device,
+strict build settings and source identities. `clear_cache()` discards these
+objects. Input/output buffers remain transient; block candidate lists and grid
+buffers are rebuilt for every call. Calls and cache clearing are serialised.
+
+`t_startup_s` measures context/program creation and one eight-byte FP64 buffer's
+allocation, blocking upload, completion and release. This small initialisation
+probe does not preallocate workload-sized buffers or execute a spectral kernel.
+The first scientific call for each backend is still recorded separately and
+marked ineligible for benchmark statistics; explicit protocol warmups follow.
+On a cache hit startup is zero, rather than charging the historical startup again.
+
+`t_compute_s` sums directly measured phases of the same call: validation/grid,
+runtime control, packing, candidate construction, transient allocations, transfer,
+evaluation, completed host output and validation. Source/hash and native-module
+loading audit, startup, lock waiting and owned CPU-pool teardown are separate. `compute_wall_s` retains
+the full public-call wall time, including these costs; it is not renamed as
+compute time. Measurements here are software timings, not performance findings.
+
+For an in-memory physical entrypoint, first create a bounded `ParsedLineTable`
+with `load_parsed_par`, then call `prepare_parsed` or `compute_parsed`. Parsed
+columns are immutable and original source row IDs survive selection. Bind the
+partition provider once with `bind_partition_provider`; custom providers must
+perform their `values()` calls entirely in memory. The default remains HAPI
+TIPS-2021; an explicitly supplied historical provider is preserved.
+`compute_parsed` reports `t_e2e_s` as this call's physical preparation plus
+`t_compute_s`. Provider import/identity binding and provenance audit are recorded
+separately. The old `compute_par` still reads the supplied file; its inclusive
+`physical_end_to_end_wall_s` must not be used as the in-memory `t_e2e`.
+
+`tools/e0_real_smoke.py` provides an explicitly user-run, bounded real PAR
+fragment check. Its defaults cap a fragment at 1,024 records; it records source
+row IDs, the bytes actually read and their hash. It does not hash or load the
+whole database, select top-N lines, certify database completeness, or produce an
+E1-E8 benchmark. The project launcher selects the RTX 5060 by exact device name.
 
 `parallel.PreparedCPUPool` can reuse spawned CPU workers; protect the main
 entrypoint on Windows. Worker numerical-library threads are limited to one.
