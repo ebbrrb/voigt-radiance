@@ -4,6 +4,6 @@ cff-version: 1.2.0
 message: "Unpublished local candidate; final software citation metadata is pending author confirmation. Attribute inherited GAAS and third-party code as recorded in the notices."
 type: software
 title: "voigt-radiance: finite-support Voigt spectra and multilayer LTE radiance"
-version: 0.1.0
+version: 0.2.0
 license: MIT
 abstract: "CPU and OpenCL evaluation, local PAR physical preparation, coordinate conversion and multilayer LTE radiance."

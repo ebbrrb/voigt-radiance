@@ -189,7 +189,7 @@ def test_cpu_explicit_wavelength_axis_is_direct_and_preserves_repeats_and_order(
 
 def test_prepared_to_transmittance_radiance_and_frequency_density_pipeline():
     features = np.array([[.2, 2000., .05, .1]])
-    prepared = compute_prepared(features, start=1999., end=2001., step=.125,
+    prepared = compute_prepared(features, start=1999., end=2001., step=.125, backend="cpu",
                                 wing_mode="absolute", wing_abs_cm=1.)
     direct = coord.compute_on_axis(features, prepared.grid, wing_mode="absolute", wing_abs_cm=1.)
     np.testing.assert_array_equal(direct.values, prepared.values)

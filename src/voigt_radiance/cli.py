@@ -11,7 +11,7 @@ import numpy as np
 from . import __version__
 from .coordinates import UNITS, regular_axis, compute_on_axis, convert_coordinates, convert_spectrum
 from .radiance import transmittance, layer_radiance, absorption_coefficient
-from .raw import compute_prepared, validate_features, FIELDS
+from .raw import compute_prepared, validate_features, FIELDS, BACKEND_CHOICES
 from .resources import toy_features, file_identity, array_identity
 
 
@@ -29,7 +29,8 @@ def parser():
     result.add_argument("--isotope-mode", choices=("single", "all_sum"), default="all_sum")
     result.add_argument("--target-isotope", type=int, default=1)
     result.add_argument("--tips-version", type=int, default=2021)
-    result.add_argument("--backend", choices=("cpu", "atomic", "block", "block_split"), default="cpu")
+    result.add_argument("--backend", choices=BACKEND_CHOICES, default="gpu-atomic",
+                        help="Default: gpu-atomic; CPU-only use requires --backend cpu")
     result.add_argument("--workers", type=int, default=1)
     result.add_argument("--axis-unit", choices=UNITS, default="cm-1", help="Unit of the uniform requested start/end/step; um and Hz requests use direct CPU")
     result.add_argument("--output-unit", choices=UNITS, help="Reparameterize the computed points into this unit and sort ascending; no interpolation")

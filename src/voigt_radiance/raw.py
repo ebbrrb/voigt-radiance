@@ -16,6 +16,7 @@ from .resources import array_identity, source_identity
 
 FIELDS = ("integratedArea", "transWavenum", "gammaD", "gamma0")
 RAW_DTYPE = np.dtype([(name, "<f8") for name in FIELDS])
+BACKEND_CHOICES = ("cpu", "gpu-atomic", "gpu-block", "atomic", "block")
 
 
 @dataclass(frozen=True)
@@ -96,10 +97,12 @@ def cpu_spectrum_on_grid(features, grid, *, wing_mode="relative", wing_halfwidth
     return result
 
 
-def compute_prepared(features, *, start, end, step, backend="cpu", wing_mode="relative",
+def compute_prepared(features, *, start, end, step, backend="gpu-atomic", wing_mode="relative",
                      wing_halfwidth_mult=50., wing_abs_cm=50., workers=1, cpu_pool=None):
     """Compute integrated-optical-depth prepared lines, without physical fitting.
 
+    The default is gpu-atomic; CPU-only callers must request backend="cpu".
+    The legacy atomic and block names remain aliases for the GPU backends.
     Empty input returns the requested zero spectrum without initializing OpenCL.
     Such a result records execution='empty_input' and is not a GPU execution test.
     A supplied PreparedCPUPool must have the same worker count and is not closed
@@ -109,9 +112,10 @@ def compute_prepared(features, *, start, end, step, backend="cpu", wing_mode="re
     values = validate_features(features)
     grid = canonical_wavenumber_grid(start, end, step)
     widths = line_halfwidths(values, wing_mode, wing_halfwidth_mult, wing_abs_cm)
-    mode = str(backend).lower()
-    if mode not in {"cpu", "atomic", "block", "block_split"}:
-        raise ValueError("backend must be cpu, atomic, block, or block_split")
+    requested = str(backend).lower()
+    if requested not in BACKEND_CHOICES:
+        raise ValueError("backend must be cpu, gpu-atomic, or gpu-block (aliases: atomic, block)")
+    mode = {"gpu-atomic": "atomic", "gpu-block": "block"}.get(requested, requested)
     if isinstance(workers, bool) or not isinstance(workers, (int, np.integer)) or workers < 1:
         raise ValueError("workers must be a positive integer")
     if mode != "cpu" and workers != 1:
@@ -122,7 +126,8 @@ def compute_prepared(features, *, start, end, step, backend="cpu", wing_mode="re
             raise ValueError("cpu_pool must match a CPU backend and its requested worker count")
     sources = source_identity()
     kwargs = dict(wing_mode=wing_mode, wing_halfwidth_mult=wing_halfwidth_mult, wing_abs_cm=wing_abs_cm)
-    info = dict(requested_backend=mode, workers_requested=int(workers), source_identity=sources,
+    info = dict(requested_backend={"atomic": "gpu-atomic", "block": "gpu-block"}.get(mode, mode),
+                backend_argument=requested, workers_requested=int(workers), source_identity=sources,
                 features=array_identity(values), grid=array_identity(grid), line_halfwidths=array_identity(widths),
                 grid_request=dict(start=float(start), end_exclusive=float(end), step=float(step)),
                 grid_contract="affine-f64-half-open-v2", support="center-radius < grid <= center+radius",
@@ -164,11 +169,6 @@ def compute_prepared(features, *, start, end, step, backend="cpu", wing_mode="re
         elif mode == "block":
             actual_grid, output, timing = api.voigtSim_raw_blockdriven(packed, float(start), float(step), float(end),
                 **kwargs, profile_mode="faddeeva", block_size=256, return_timing=True)
-        else:
-            split_module = importlib.import_module("voigt_radiance._vendor.opencl.raw_block_split")
-            split = split_module.RawBlockSplitAPI(api)
-            actual_grid, output, timing = split.compute(packed, float(start), float(step), float(end), **kwargs)
-            timing["split_compile_wall_s"] = split.compile_wall_s
         api.queue.finish()
         if not np.array_equal(actual_grid, grid):
             raise RuntimeError("GPU returned coordinates different from the declared actual grid")

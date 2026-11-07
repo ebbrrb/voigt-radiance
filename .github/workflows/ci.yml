@@ -27,6 +27,7 @@ jobs:
       - run: python -m build --wheel --outdir dist
       - run: python tools/ci_checks.py install
       - run: python tools/ci_checks.py cpu
+      - run: python tools/e0_acceptance.py --output ci-results/e0-cpu
       - run: python examples/synthetic_voigt.py
   opencl-cpu:
     runs-on: ubuntu-latest

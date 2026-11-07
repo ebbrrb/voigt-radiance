@@ -63,22 +63,36 @@ def main():
         os.environ['GAAS_OCL_DEVICE'] = str(platform_index)
         os.environ['GAAS_OCL_DEVICE_TYPE'] = 'CPU'
         from voigt_radiance import compute_prepared
+        from voigt_radiance.raw import RAW_DTYPE, FIELDS
+        from voigt_radiance._vendor.opencl.GAASOpenCL import Gaas_OCL_API
         count = 1200
         features = np.column_stack([np.linspace(1e-5, 2e-5, count),
             np.linspace(2100.1, 2100.9, count), np.full(count, .01), np.full(count, .1)])
         options = dict(start=2100., end=2101., step=.01, wing_mode='absolute', wing_abs_cm=25.)
-        reference = compute_prepared(features, **options)
-        record['device'] = {'name': device.name, 'vendor': device.vendor, 'driver': device.driver_version,
-                            'platform_index': platform_index, 'device_type': 'CPU'}
+        reference = compute_prepared(features, backend='cpu', **options)
+        # This lane tests kernels on OpenCL CPU explicitly. The public GPU API
+        # continues to reject CPU devices and is checked separately by the user.
+        api = Gaas_OCL_API(oclDevice=[device])
+        record['device'] = api.get_active_device_info()
+        if record['device']['type'] != 'CPU':
+            raise AssertionError('PoCL lane must use an actual CPU OpenCL device')
+        record['scope'] = 'Native OpenCL kernels on CPU; not public GPU acceptance'
+        packed = np.empty(count, dtype=RAW_DTYPE)
+        for index, name in enumerate(FIELDS):
+            packed[name] = features[:, index]
         record['checks'] = {}
-        for mode in ('atomic', 'block', 'block_split'):
-            result = compute_prepared(features, backend=mode, **options)
-            error = float(np.max(np.abs(result.values-reference.values))/np.max(np.abs(reference.values)))
-            if not np.array_equal(result.grid, reference.grid) or not np.isfinite(error) or error > 1e-12:
+        for mode in ('atomic', 'block'):
+            method = api.voigtSim_raw if mode == 'atomic' else api.voigtSim_raw_blockdriven
+            extra = {} if mode == 'atomic' else {'profile_mode': 'faddeeva', 'block_size': 256}
+            grid, values = method(packed, options['start'], options['step'], options['end'],
+                wing_mode=options['wing_mode'], wing_abs_cm=options['wing_abs_cm'], **extra)
+            api.queue.finish()
+            error = float(np.max(np.abs(values-reference.values))/np.max(np.abs(reference.values)))
+            if not np.array_equal(grid, reference.grid) or not np.isfinite(error) or error > 1e-12:
                 raise AssertionError((mode, error))
-            if mode == 'block_split' and result.metadata['timing']['split_block_count'] < 1:
-                raise AssertionError('Synthetic fixture did not exercise a split block')
             record['checks'][mode] = {'peak_normalized_max_error': error, 'passed': True}
+        record['build_options'] = api.prg.get_build_info(device, cl.program_build_info.OPTIONS)
+        record['pyopencl'] = cl.__version__
     record['after'] = identity(wheel)
     record['exit_code'] = int(code)
     record['versions'] = {name: importlib.metadata.version(name) for name in ('voigt-radiance', 'numpy', 'scipy', 'pytest')}

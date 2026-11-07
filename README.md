@@ -1,184 +1,161 @@
-# voigt-radiance
+# voigt-radiance 0.2.0 candidate
 
-A local source candidate for finite-support Voigt spectra, physical preparation and multilayer LTE radiance. The name and packaging are independent of the original GAAS authors; inherited code and notices are attributed below.
-It evaluates prepared, finite-support full-Voigt lines on serial CPU, spawned
-CPU processes, or an explicit OpenCL GPU (atomic, block or block_split). It also
-provides local PAR physical preparation, transmission, absorption coefficient,
-and single-layer or ordered multilayer isothermal LTE radiance.
+Finite-support Voigt spectra, HITRAN/HITEMP physical preparation and single-layer
+or ordered multilayer LTE radiance on CPU or OpenCL GPU. The package retains the
+GAAS licence and Faddeeva notices. It is a local, unfrozen candidate: GPU E0
+acceptance, real CO2/CH4 smoke tests and final release review are still required.
+No public release URL or DOI has been assigned.
 
-Install a built wheel with `python -m pip install voigt_radiance-0.1.0-py3-none-any.whl`.
-Install `pyopencl` as well for GPU execution; an OpenCL GPU driver is required.
-No checkout directory, PYTHONPATH, or writable site-packages is needed at runtime.
+## Installation and backends
 
-One-command synthetic example, including transmission, radiance and wavelength output:
+From this source directory:
 
 ```powershell
-voigt-radiance --toy --backend cpu --workers 2 --temperature-k 296 --background-temperature-k 280 --path-length-cm 10 --output-unit um --output "toy spectrum.csv"
+python -m pip install ".[test,physical]"
+python -m pip install ".[gpu]"
 ```
 
-`python -m voigt_radiance` accepts the same arguments. Each run writes a float64
-round-trip CSV and a `.csv.metadata.json` sidecar containing actual coordinates,
-source/input/output hashes, support, method, device/build or CPU process details.
-Explicit GPU errors terminate with a nonzero status; they never silently fall
-back to CPU. Empty line input is labelled `empty_input`, not a GPU execution.
+The `physical` extra supplies HAPI; `gpu` supplies PyOpenCL. GPU execution also
+requires an FP64-capable OpenCL GPU driver. Python import does not initialise
+OpenCL. Runtime resources are loaded from the installed package.
 
-## Inputs and physical scope
+| Backend | Behaviour |
+|---|---|
+| `cpu` | SciPy complete Voigt profile with Neumaier summation; optional spawned CPU workers |
+| `gpu-atomic` | GAAS line-parallel native kernel with FP64 atomic accumulation; default |
+| `gpu-block` | Native point-parallel kernel, 256 points per block, full Faddeeva profile |
 
-The four fields are `integratedArea,transWavenum,gammaD,gamma0` in that order.
-Areas are **integrated optical-depth areas**, in cm^-1; line center and both
-HWHMs are in cm^-1. `gammaD` must be positive; area and `gamma0` nonnegative.
-JSON input has a `features` array and optional cm^-1 `grid` with `start,end,step`;
-CSV input uses the exact four-field header and requires grid arguments.
-The packaged toy is synthetic and conveys no database or experimental provenance.
+`atomic` and `block` remain accepted aliases for the two GPU backends. **Version
+0.2.0 changes the public default from 0.1.0's `cpu` to `gpu-atomic`.** CPU-only
+calls must explicitly request `backend="cpu"` or `--backend cpu`. GPU failures
+never fall back to CPU. Empty input is labelled `empty_input` and does not prove
+that GPU execution works. There is no automatic backend selection.
 
-The literal support is `center-radius < actual_wavenumber <= center+radius`.
-Relative radius is the multiplier times max(Gaussian HWHM, Lorentz HWHM);
-absolute uses `--wing-abs-cm`; hybrid uses their maximum. No renormalization,
-weak-line omission, extra far-wing approximation, ML or certified shortcut is used.
-CPU uses SciPy's complete Voigt profile and Neumaier accumulation in input line
-order. Processes own disjoint output intervals and retain the same per-point order.
+## CO2 and CH4 quick starts
 
-Prepared features already encode the sample's optical depth. `--temperature-k`
-affects **radiance only**, and `--path-length-cm` only computes `kappa=tau/L`.
-Neither option prepares or rescales line strengths, broadening, concentration or
-optical depth. A transparent slab is tau=0; kappa from tau/L still requires L>0.
-For physical input install the `physical` extra (`hitran-api`). `prepare_par`
-and `compute_par` read local strict 160-byte HITRAN/HITEMP records, query an
-explicit TIPS version (2021 by default), use isotope-specific masses and
-partition ratios, and apply the air pressure shift before support-aware line
-selection. They reuse the current research HAPI preparation sources, not the
-older single-isotope application copy. The database's natural abundance is
-already in line intensity and is not multiplied again. Explicit custom isotope
-fractions use fraction/database-abundance scaling. The broadener is air+self,
-with n_air as the standard PAR fallback for missing n_self. Temperature scaling
-and Doppler widths use the unshifted center. No continuum or line mixing is
-included. Input hashes identify local files and do not authenticate provenance.
+Obtain your own line lists from [HITEMP](https://hitran.org/hitemp/) or
+[HITRAN](https://hitran.org/lbl/) under their access conditions; data are not
+redistributed here. For an E0 smoke test supply a **small, user-prepared PAR
+excerpt with recorded provenance** and lines whose shifted support overlaps the
+chosen window. `prepare_par` scans, parses and hashes the **entire supplied
+file**, even for a narrow requested window. Passing the complete CO2 database is
+therefore a database-scale operation. These examples do not choose E4 top-N
+lines and do not establish completeness of an excerpt.
 
 ```powershell
-voigt-radiance --par "CO.par" --molecule-id 5 --temperature-k 900 --pressure-atm 1 --mole-fraction 0.03 --physical-path-length-cm 10 --start 2100 --end 2101 --step 0.001 --wing-mode absolute --wing-abs-cm 25 --backend block_split --output-unit um --output "physical spectrum.csv"
+python examples/co2_hitemp.py "CO2_small_excerpt.par" --backend cpu --output "co2_cpu.npz"
+python examples/ch4_hitemp.py "CH4_small_excerpt.par" --backend cpu --output "ch4_cpu.npz"
 ```
 
-The PAR CLI computes on a cm^-1 grid and can convert its output points to um/Hz.
-Obtain source files from [HITRAN](https://hitran.org/lbl/) or
-[HITEMP](https://hitran.org/hitemp/) under their account/data-access conditions.
-No raw database is bundled. The source distribution's
-`tools/local_line_source.py` streams a local SHA-256 or downloads an explicitly
-supplied public HTTPS HITRAN URL without replacing existing files. Account
-downloads use the portal; no account credentials are stored by this helper.
-A locally computed hash and matching row count do not authenticate a source.
+For a GPU smoke run, replace `cpu` with `gpu-atomic` or `gpu-block` and choose a
+new output name. The CO2 example uses 2320-2330 cm^-1, 900 K, 1 atm, X=0.1 and
+L=10 cm. CH4 uses 4250-4251 cm^-1, 296 K, 1 atm, X=0.01 and L=100 cm. Both use
+0.01 cm^-1 spacing, absolute halfwidth 25 cm^-1, all isotopes, and TIPS-2021.
+These are quick-start conditions, not the E3 measured-spectrum or E4 grid setup.
+
+Each example writes grid, optical depth and transmittance arrays plus a JSON
+sidecar with source identity, selected-line count, actual execution and device,
+software metadata and units. It rejects an empty or zero spectrum. A real-data
+smoke result is pending until the user runs it; synthetic PAR unit tests do not
+replace it. Existing output files are not overwritten.
+
+A CPU-only synthetic example is also available:
 
 ```powershell
-python tools/local_line_source.py "CO.par" --checksum-source "local identity only"
+python examples/synthetic_voigt.py
+voigt-radiance --toy --backend cpu --workers 2 --output-unit um --output "toy.csv"
 ```
 
-FTS/ILS, persistent GPU execution and older application entrypoints remain
-outside this package's delivery scope.
+`python -m voigt_radiance` accepts the same CLI arguments. CLI output is a
+float64 round-trip CSV with a `.csv.metadata.json` sidecar.
 
-Radiance is `I_bg exp(-tau) + B(T) [-expm1(-tau)]` in W m^-2 sr^-1 per cm^-1.
-Background is zero by default, a blackbody temperature, a constant radiance,
-or a JSON file with `wavenumber_cm` and `radiance_per_cm1` arrays. A background
-file must use the actual computed physical coordinates and point order exactly.
-The calculation assumes one uniform isothermal LTE layer without scattering;
-it does not validate the physical accuracy of the supplied optical depth.
-
-`multilayer_radiance(axis, tau_layers, temperature_layers_k, ...)` composes a
-shared axis in background-to-observer order. Both inputs may be one-pass
-generators; no N-by-M optical-depth copy is made. Each physical layer's source
-chunks must be accumulated into one tau first. Empty layers return the
-background. The current revision's `compose_completed_layers` adapter enforces
-complete source sequences and reports radiance composition separately from the
-existing source-to-transmission timer.
-
-```python
-from voigt_radiance import multilayer_radiance
-intensity = multilayer_radiance(axis_cm1, (tau for tau in layer_optical_depths),
-                              iter([900., 600., 296.]),
-                              background_temperature_k=280.)
-```
-
-## Coordinates
-
-`--start --end --step` construct the increasing affine float64 grid in `[start,end)`.
-The end is excluded using actual rounded coordinates, with no endpoint snapping.
-`--axis-unit` accepts `cm-1`, `um` (vacuum), and `Hz`. CPU evaluates uniform or
-explicit target axes directly, including uniform wavelength axes whose physical
-wavenumbers are nonuniform. GPU evaluates the canonical uniform cm^-1 axis.
-
-`--output-unit um` or `Hz` converts the **same physical points** and sorts all
-columns together. It performs no interpolation: a uniform cm^-1 GPU spectrum
-becomes a nonuniform wavelength spectrum. Uniform um/Hz target requests use CPU;
-the CLI rejects such requests for GPU explicitly. Scalar tau/transmission/kappa
-are unchanged by reparameterization; spectral radiance uses the absolute density
-Jacobian. Uniform-coordinate steps are never silently substituted for one another.
+## E0 acceptance
 
 ```powershell
-voigt-radiance --toy --backend block --output-unit Hz --output "gpu spectrum.csv"
-voigt-radiance --toy --axis-unit um --start 4.65 --end 4.654 --step 0.00001 --workers 2 --output "uniform wavelength.csv"
+python -m pytest tests -q
+python tools/e0_acceptance.py --output "e0-results/cpu"
 ```
 
-## Python interface and process timing
+The test suite and default acceptance command use synthetic inputs and CPU
+only. The numerical checks compare against an independent literal-support,
+SciPy `wofz` and `math.fsum` reference. To run the separate actual-GPU gate,
+the user explicitly invokes:
 
-Use `compute_prepared` for canonical cm^-1 grids and `coordinates.compute_on_axis`
-for direct CPU target points. `radiance.layer_radiance` and
-`coordinates.convert_spectrum` are available independently. For spawned workers,
-protect application entrypoints with `if __name__ == '__main__':` on Windows.
-`parallel.PreparedCPUPool` is a context manager for pool reuse. One-shot API time
-includes startup/transfer; reused-pool timing reports startup separately. Worker
-numerical-library threads are restricted to one. Small jobs may become slower.
+```powershell
+python tools/e0_acceptance.py --gpu --output "e0-results/gpu"
+```
 
-## Build and provenance
+The gate requires each GPU output to satisfy
+`E_peak = max(abs(tau - tau_cpu)) / max(abs(tau_cpu)) <= 1e-12`, saves full input,
+reference and output arrays, and records actual device, build options, package
+location/version, source identities and `pip freeze`. Choose a new output
+directory for every run. Failure is reported with a nonzero exit status.
+Passing this fixture gate does not freeze E0: real CO2/CH4 smoke runs, review and
+a final commit/tag remain separate requirements.
 
-From this directory run `python -m build`. The backend copies seven qualified
-OpenCL files from the research checkout, preserving kernel arithmetic; it adapts
-only the Python loader's unused plotting import and fixed build options/include
-path handling. `_vendor/source_identity.json` records source and packaged hashes.
-The source distribution contains those files and can build a wheel without the
-research checkout. It also binds current research grid/window/line preparation
-sources and extracts their strict PAR parser. Installed resources are verified
-against this manifest. Compact split retains the 128 MiB partial and 512 MiB
-explicit buffer limits and includes its `.cl` resource in wheel and sdist.
+The supplied CI workflow installs a wheel and runs CPU checks on Windows and
+Ubuntu. Its separate PoCL lane exercises the same native kernels explicitly on
+an OpenCL CPU device; it is not actual-GPU acceptance. No claim is made that the
+new workflow has already run on GitHub.
 
-Third-party notices are in `_vendor/THIRD_PARTY_NOTICES.txt`; original kernel
-licence headers remain intact. This candidate has not been publicly released.
-A project-wide public release licence and full-application release are separate
-deliverables; successful installation here does not imply either is complete.
+## Physical and numerical scope
 
-The acceptance report records the tested platform, versions, capabilities and
-limits. Do not extrapolate toy/GPU installation checks to the dissertation's
-full validation matrices or to physical/experimental accuracy.
+Prepared input fields are `integratedArea,transWavenum,gammaD,gamma0` in that
+order. Area is integrated optical depth in cm^-1; centres and Gaussian/Lorentz
+HWHMs are in cm^-1. Areas and Lorentz widths are nonnegative; Gaussian widths
+are positive. The finite support is `center-radius < grid <= center+radius`.
+Absolute, relative and hybrid support remain available; dissertation E0-E8
+calls must explicitly use `wing_mode="absolute", wing_abs_cm=25.`.
+No weak-line omission, fast-math or far-wing approximation is enabled.
 
+`prepare_par` and `compute_par` read strict 160-byte PAR records. Physical
+preparation uses explicit TIPS versions and isotope masses, air+self broadening
+and pressure-shift-aware selection. Natural abundance already contained in
+line intensity is not multiplied twice. Custom isotope fractions use
+fraction/database-abundance scaling. Missing self-broadening temperature
+exponents use the standard PAR n_air fallback. Line mixing, continuum, non-LTE
+and instrument line shapes are outside this package's scope.
 
-## Standalone source candidate (2026-11-01)
+Prepared features already encode sample optical depth. For prepared CLI input,
+`--temperature-k` affects radiance only, and `--path-length-cm` forms kappa=tau/L;
+neither re-prepares line strengths, widths, mole fraction or optical depth.
+`multilayer_radiance` combines completed optical-depth layers in
+background-to-observer order. Each layer's source chunks must first be summed.
 
-This reviewable source directory retains the frozen version 0.1.0 numerical code.
-It has not been published and has no assigned public URL or DOI. Install from
-this directory with `python -m pip install ".[test,physical]"`; GPU use additionally
-requires the `gpu` extra and an appropriate device driver. Run the portable
-synthetic regression subset with `python -m pytest tests -q` and the example with
-`python examples/synthetic_voigt.py`. Tests generate their own synthetic inputs.
+## Coordinates and timing limits
 
-Checkout-only research-parity and application-driver tests are omitted from this
-portable subset; the dissertation's local acceptance records cover those separately.
-This archive contains no HITRAN/HITEMP data, real-spectrum arrays or measurement
-archives. Obtain real databases independently under their provider's terms.
-See `RELEASE_PREPARATION.json` for packaging provenance and test adaptations.
+`start,end,step` define the increasing affine float64 grid in `[start,end)`.
+The end is excluded without snapping. For an inclusive upper sample the caller
+must choose a suitable end beyond it, as in the examples. `--output-unit um` or
+`Hz` converts the same physical points without interpolation; radiance uses the
+spectral-density Jacobian. Uniform wavelength or frequency target grids require
+`--backend cpu`. All fields are sorted together in converted output.
 
+The public GPU call currently creates an OpenCL context, queue and program on
+every invocation. `compute_wall_s` includes validation, hashing and this setup;
+`physical_end_to_end_wall_s` also includes file reading/parsing/hashing. These
+fields are **not** the dissertation's startup-excluding `t_compute` and `t_e2e`.
+No GPU context cache has been introduced. A benchmark must separately measure
+and disclose reinitialisation costs or implement and validate caching before
+E0 freeze. Do not relabel the current timers as compliant benchmark results.
 
-## Local candidate, 2 November 2026
+`parallel.PreparedCPUPool` can reuse spawned CPU workers; protect the main
+entrypoint on Windows. Worker numerical-library threads are limited to one.
+Native block candidate storage has int32 indexing and can become large; E4/E6
+need a documented common chunk policy for both GPU backends.
 
-The distribution is `voigt-radiance`, the import is `voigt_radiance`, and the
-console command is `voigt-radiance`. Command-line options and numerical defaults
-are unchanged. Existing `GAAS_OCL_*` device/build controls are retained because
-they are part of the inherited implementation. No old `gaas-h` console command
-or `gaas_h_delivery` import package is installed by this distribution.
+## Build, provenance and availability
 
-This candidate is local only: no public repository, tag or DOI exists. Software
-creator metadata in `CITATION.cff` awaits the author's confirmation before any
-publication. Its draft metadata must not be treated as a completed citation.
-The supplied workflow is prepared for a future repository; it has not run on
-GitHub. A successful synthetic PoCL job would not verify real-PAR Linux inputs.
+Run `python -m build` to produce wheel and source archives. Included numerical
+resources are checked against `_vendor/source_identity.json`; the remaining
+native OpenCL and physical source bytes retain their 0.1.0 identities. Building
+does not copy from the research checkout. `.gitattributes` disables newline
+conversion so the resource manifest survives a checkout.
 
-Run all shipped standalone CPU tests with `python -m pytest tests -q`.
-The local dissertation checkout separately retains two research-parity tests,
-application-driver tests and its complete research test inventory; these are
-not extra independent tests to add to the shipped-suite result.
+The exact 0.1.0 baseline is preserved by `pre-split-removal`; removed experimental
+code remains available in that history. See `CHANGELOG.md` and
+`RELEASE_PREPARATION.json` for the candidate changes. The MIT licence and
+`_vendor/THIRD_PARTY_NOTICES.txt` remain intact. `CITATION.cff` is still a draft:
+creator metadata and public repository/DOI require author confirmation.
+
+No HITRAN/HITEMP line records or measured-spectrum arrays are bundled.

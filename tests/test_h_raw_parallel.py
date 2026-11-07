@@ -118,7 +118,7 @@ def test_more_workers_than_points_and_empty_inputs(pool):
 
 
 def test_compute_prepared_preserves_serial_api_and_accepts_pool(pool):
-    kwargs = dict(start=999.5, end=1004., step=.125, wing_mode="hybrid", wing_halfwidth_mult=2., wing_abs_cm=.5)
+    kwargs = dict(start=999.5, end=1004., step=.125, backend="cpu", wing_mode="hybrid", wing_halfwidth_mult=2., wing_abs_cm=.5)
     serial = compute_prepared(features(), **kwargs)
     parallel = compute_prepared(features(), workers=pool.workers, cpu_pool=pool, **kwargs)
     np.testing.assert_array_equal(serial.grid, parallel.grid)

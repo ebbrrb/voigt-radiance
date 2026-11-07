@@ -1,5 +1,5 @@
 """Prepared-Voigt application candidate; importing this package does not load OpenCL."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .raw import SpectrumResult, compute_prepared
 from .radiance import multilayer_radiance

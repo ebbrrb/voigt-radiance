@@ -12,7 +12,7 @@ from voigt_radiance.radiance import LIGHT_SPEED
 def test_cli_reparameterizes_all_columns_and_density(tmp_path):
     cm, um, hz = [tmp_path / (u + " spectrum.csv") for u in ("cm", "um", "hz")]
     for output, unit in ((cm, "cm-1"), (um, "um"), (hz, "Hz")):
-        main(["--toy", "--output-unit", unit, "--path-length-cm", "2", "--output", str(output)])
+        main(["--toy", "--backend", "cpu", "--output-unit", unit, "--path-length-cm", "2", "--output", str(output)])
     a, b, c = [np.loadtxt(p, delimiter=",", skiprows=1) for p in (cm, um, hz)]
     np.testing.assert_allclose(b[:, 0], 1.e4 / a[::-1, 0], rtol=2e-15)
     np.testing.assert_array_equal(b[:, 1:3], a[::-1, 1:3])
@@ -27,7 +27,7 @@ def test_cli_reparameterizes_all_columns_and_density(tmp_path):
 
 def test_uniform_wavelength_direct_cpu(tmp_path):
     output = tmp_path / "wave.csv"
-    main(["--toy", "--axis-unit", "um", "--start", "4.65", "--end", "4.654", "--step", "0.0001", "--output", str(output)])
+    main(["--toy", "--backend", "cpu", "--axis-unit", "um", "--start", "4.65", "--end", "4.654", "--step", "0.0001", "--output", str(output)])
     data = np.loadtxt(output, delimiter=",", skiprows=1)
     assert np.all(np.diff(data[:, 0]) > 0)
     assert data[-1, 0] < 4.654

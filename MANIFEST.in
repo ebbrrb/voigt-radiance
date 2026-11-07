@@ -5,8 +5,9 @@ include CITATION.cff
 include CHANGELOG.md
 include RELEASE_PREPARATION.json
 include .gitignore
+include .gitattributes
 recursive-include examples *.py
 recursive-include .github *.yml
-recursive-include src *.py *.json *.csv *.txt *.c *.h *.cl
+recursive-include src *.py *.json *.csv *.txt *.c *.h
 recursive-include tests *.py
 recursive-include tools *.py

@@ -213,7 +213,7 @@ def prepare_par(path, *, molecule_id, temperature_k, pressure_atm, mole_fraction
 
 
 def compute_par(path, *, molecule_id, temperature_k, pressure_atm, mole_fraction,
-                path_length_cm, start, end, step, backend="cpu", workers=1,
+                path_length_cm, start, end, step, backend="gpu-atomic", workers=1,
                 cpu_pool=None, **preparation_options):
     """Complete local physical preparation through host optical-depth output."""
     begun = time.perf_counter()

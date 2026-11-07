@@ -1,223 +1,188 @@
 {
-  "candidate": "local only",
-  "date": "2026-11-02",
-  "base_wheel_sha256": "41936be1e987a3a7bd98d57e35b95410d0f8ef5ab0ad4f2361597ccf0dc5d9f2",
-  "namespace": {
-    "old": "gaas_h_delivery",
-    "new": "voigt_radiance"
+  "candidate": "local unfrozen E0 candidate",
+  "package_version": "0.2.0",
+  "date": "2026-11-07",
+  "baseline": {
+    "package_version": "0.1.0",
+    "path": "release_candidates/revision13/voigt-radiance-0.1.0",
+    "tag": "pre-split-removal",
+    "commit": "04686a87affb7090e66714677f88d3d1506c59d4",
+    "original_baseline_commit": "659c27bfb0081b1c6141f4bbbc5d608d4bdf14be",
+    "byte_preservation": "Repaired initial Git newline conversion; all 45 original files match the tag byte for byte. Added .gitattributes with -text.",
+    "original_release_preparation_sha256": "a2106d74739d290c53572aea0d93c5ca85b68e01adb800ca7b92fd5b70ec8110",
+    "base_wheel_sha256": "41936be1e987a3a7bd98d57e35b95410d0f8ef5ab0ad4f2361597ccf0dc5d9f2"
   },
+  "backend_names": [
+    "cpu",
+    "gpu-atomic",
+    "gpu-block"
+  ],
+  "legacy_aliases": {
+    "atomic": "gpu-atomic",
+    "block": "gpu-block"
+  },
+  "default_backend": {
+    "baseline": "cpu",
+    "candidate": "gpu-atomic"
+  },
+  "removed_resources": [
+    "_vendor/opencl/raw_block_split.py",
+    "_vendor/opencl/raw_block_split.cl"
+  ],
   "resource_comparison": [
     {
       "relative": "__init__.py",
-      "old_sha256": "56cc3a477b0255480d85663161209dfefa1efc2aaae7db95ba68143e1db0a952",
-      "new_sha256": "56cc3a477b0255480d85663161209dfefa1efc2aaae7db95ba68143e1db0a952",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "56cc3a477b0255480d85663161209dfefa1efc2aaae7db95ba68143e1db0a952",
+      "candidate_sha256": "ad81cfcebe8ceec670b7edf862288143095bb090d73547e11d5dd1f7d364a34c",
+      "byte_identical": false
     },
     {
       "relative": "__main__.py",
-      "old_sha256": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
-      "new_sha256": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "cli.py",
-      "old_sha256": "5576495783bd7eeba800b07fde569358f25189a1d68780b00295f3b6c86387c6",
-      "new_sha256": "90b7e4bc632f57ea7ddda98ccf1ff1658e301007da03776aad3f8eaba8d1db13",
-      "byte_identical": false,
-      "namespace_only": true,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "coordinates.py",
-      "old_sha256": "d3668a010a7f3129f391b166285928868266ff5720916d1aa15c5700f9579a6e",
-      "new_sha256": "d3668a010a7f3129f391b166285928868266ff5720916d1aa15c5700f9579a6e",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "parallel.py",
-      "old_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
-      "new_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "physical.py",
-      "old_sha256": "d728898ebdf30b3904041e66d262e04c3c9d0dadaaff6958f1544df2c87442eb",
-      "new_sha256": "d728898ebdf30b3904041e66d262e04c3c9d0dadaaff6958f1544df2c87442eb",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "radiance.py",
-      "old_sha256": "17df4243fe67f087e157e044de90a41b8ab696ec511552845be7602ab587c207",
-      "new_sha256": "17df4243fe67f087e157e044de90a41b8ab696ec511552845be7602ab587c207",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "raw.py",
-      "old_sha256": "419142494d2da97a9f53c737619d4b22bf9da2756dca4d443db23571baeb1da7",
-      "new_sha256": "986f6b868df9bd9015db0096c35a9e6a83255902bf272963020410518617963d",
-      "byte_identical": false,
-      "namespace_only": true,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "resources.py",
-      "old_sha256": "d3226f0a438a711a82189ec78ff603555a09355c527fe6660dac53db7c503dde",
-      "new_sha256": "6411c270d8c76fd891413395d08cb6b6dddc972e9feeb9666b7dc5f49990e1d5",
-      "byte_identical": false,
-      "namespace_only": true,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/THIRD_PARTY_NOTICES.txt",
-      "old_sha256": "364ff67b6f6f2b7ab7bbf74634477b9382ea413dd933508cdcb4ca2802922e98",
-      "new_sha256": "364ff67b6f6f2b7ab7bbf74634477b9382ea413dd933508cdcb4ca2802922e98",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
+      "candidate_sha256": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/__init__.py",
-      "old_sha256": "aa6298d6ace82b9b6ebc6ecc73b7a63cc468a0f3e7c4a372fac616421305162a",
-      "new_sha256": "aa6298d6ace82b9b6ebc6ecc73b7a63cc468a0f3e7c4a372fac616421305162a",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/source_identity.json",
-      "old_sha256": "011a4f47ace8a68933ac1694717c350051f5a529bd7e3ffe99f0f83ab1bcbe6c",
-      "new_sha256": "011a4f47ace8a68933ac1694717c350051f5a529bd7e3ffe99f0f83ab1bcbe6c",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/opencl/GAASOpenCL.py",
-      "old_sha256": "c78d19bf99dd262718c06c17e6f46c8546cee9ffdbe21fda53a3ab738f09aa1b",
-      "new_sha256": "c78d19bf99dd262718c06c17e6f46c8546cee9ffdbe21fda53a3ab738f09aa1b",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/opencl/Gaas.c",
-      "old_sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b",
-      "new_sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/opencl/Gaas.h",
-      "old_sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96",
-      "new_sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "aa6298d6ace82b9b6ebc6ecc73b7a63cc468a0f3e7c4a372fac616421305162a",
+      "candidate_sha256": "aa6298d6ace82b9b6ebc6ecc73b7a63cc468a0f3e7c4a372fac616421305162a",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/opencl/__init__.py",
-      "old_sha256": "ccb0e0e3d90322428a62258308e4efd653ffe3cc6762391df12f213d51c2a54c",
-      "new_sha256": "ccb0e0e3d90322428a62258308e4efd653ffe3cc6762391df12f213d51c2a54c",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "ccb0e0e3d90322428a62258308e4efd653ffe3cc6762391df12f213d51c2a54c",
+      "candidate_sha256": "ccb0e0e3d90322428a62258308e4efd653ffe3cc6762391df12f213d51c2a54c",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/opencl/clComplex.h",
-      "old_sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811",
-      "new_sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811",
+      "candidate_sha256": "a49732c827ec2b9956f63ec823bd650969d08945015530cff95b05a87eb2f811",
+      "byte_identical": true
+    },
+    {
+      "relative": "_vendor/opencl/Gaas.c",
+      "baseline_sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b",
+      "candidate_sha256": "b5c8cf61d1b33a8254991699a357f0c793e297c96b0d1dbe73de13faf7352f4b",
+      "byte_identical": true
+    },
+    {
+      "relative": "_vendor/opencl/Gaas.h",
+      "baseline_sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96",
+      "candidate_sha256": "6b94465f667e0eea505cbb957280a2e708af62ad9e7b7657e4992825704b3e96",
+      "byte_identical": true
+    },
+    {
+      "relative": "_vendor/opencl/GAASOpenCL.py",
+      "baseline_sha256": "c78d19bf99dd262718c06c17e6f46c8546cee9ffdbe21fda53a3ab738f09aa1b",
+      "candidate_sha256": "c78d19bf99dd262718c06c17e6f46c8546cee9ffdbe21fda53a3ab738f09aa1b",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/opencl/grid_utils.py",
-      "old_sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909",
-      "new_sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/opencl/raw_block_split.cl",
-      "old_sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a",
-      "new_sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
-    },
-    {
-      "relative": "_vendor/opencl/raw_block_split.py",
-      "old_sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c",
-      "new_sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909",
+      "candidate_sha256": "aaef3b071fc470655b8d029a558b63d0209cb7415fcfb49915266445cd0d5909",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/physical/__init__.py",
-      "old_sha256": "e9dd9b7d62a255a013882bfe467732161092b53bea2782d62453b742a1f4b5d1",
-      "new_sha256": "e9dd9b7d62a255a013882bfe467732161092b53bea2782d62453b742a1f4b5d1",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "e9dd9b7d62a255a013882bfe467732161092b53bea2782d62453b742a1f4b5d1",
+      "candidate_sha256": "e9dd9b7d62a255a013882bfe467732161092b53bea2782d62453b742a1f4b5d1",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/physical/grid.py",
-      "old_sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15",
-      "new_sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15",
+      "candidate_sha256": "897e544d3feadcc85087c6416b9382c374dbe04b7846180cc20ce68860ffdf15",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/physical/linestrength.py",
-      "old_sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3",
-      "new_sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3",
+      "candidate_sha256": "ebcd90dbc3ef334469bbb892c6440f30623ce0b266d465ccb84730f73b2195a3",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/physical/par_parser.py",
-      "old_sha256": "64ce38ce6c2f0cd06049621727ac6104bedf892c7c6f0317ea00eeb1289844cb",
-      "new_sha256": "64ce38ce6c2f0cd06049621727ac6104bedf892c7c6f0317ea00eeb1289844cb",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "64ce38ce6c2f0cd06049621727ac6104bedf892c7c6f0317ea00eeb1289844cb",
+      "candidate_sha256": "64ce38ce6c2f0cd06049621727ac6104bedf892c7c6f0317ea00eeb1289844cb",
+      "byte_identical": true
     },
     {
       "relative": "_vendor/physical/windowing.py",
-      "old_sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011",
-      "new_sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011",
+      "candidate_sha256": "eb11d479040ce02c7995894b065d2cd139cd21f0c0eb26bccf04636e2ec6d011",
+      "byte_identical": true
+    },
+    {
+      "relative": "_vendor/source_identity.json",
+      "baseline_sha256": "011a4f47ace8a68933ac1694717c350051f5a529bd7e3ffe99f0f83ab1bcbe6c",
+      "candidate_sha256": "a7fdbeaa5c8a62a467b80551ab9edc877f46e3dc9ab500359a10f17d979650df",
+      "byte_identical": false
+    },
+    {
+      "relative": "_vendor/THIRD_PARTY_NOTICES.txt",
+      "baseline_sha256": "364ff67b6f6f2b7ab7bbf74634477b9382ea413dd933508cdcb4ca2802922e98",
+      "candidate_sha256": "364ff67b6f6f2b7ab7bbf74634477b9382ea413dd933508cdcb4ca2802922e98",
+      "byte_identical": true
+    },
+    {
+      "relative": "cli.py",
+      "baseline_sha256": "90b7e4bc632f57ea7ddda98ccf1ff1658e301007da03776aad3f8eaba8d1db13",
+      "candidate_sha256": "1fd98cf32d354fb617c2e1312b36d9c6bf1ae2d40f022db32791f261a27754f7",
+      "byte_identical": false
+    },
+    {
+      "relative": "coordinates.py",
+      "baseline_sha256": "d3668a010a7f3129f391b166285928868266ff5720916d1aa15c5700f9579a6e",
+      "candidate_sha256": "d3668a010a7f3129f391b166285928868266ff5720916d1aa15c5700f9579a6e",
+      "byte_identical": true
     },
     {
       "relative": "data/toy.json",
-      "old_sha256": "48cd9c1d84d85cb1a2abbd33f4f3ea929d78841c463e775f9e9ed26b17944be8",
-      "new_sha256": "48cd9c1d84d85cb1a2abbd33f4f3ea929d78841c463e775f9e9ed26b17944be8",
-      "byte_identical": true,
-      "namespace_only": false,
-      "allowed_normalization_equal": true
+      "baseline_sha256": "48cd9c1d84d85cb1a2abbd33f4f3ea929d78841c463e775f9e9ed26b17944be8",
+      "candidate_sha256": "48cd9c1d84d85cb1a2abbd33f4f3ea929d78841c463e775f9e9ed26b17944be8",
+      "byte_identical": true
+    },
+    {
+      "relative": "parallel.py",
+      "baseline_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
+      "candidate_sha256": "d5107a844c3ad58562622d639a95135d9024ccf4abd8c1ab9ddd40343b5b329f",
+      "byte_identical": true
+    },
+    {
+      "relative": "physical.py",
+      "baseline_sha256": "d728898ebdf30b3904041e66d262e04c3c9d0dadaaff6958f1544df2c87442eb",
+      "candidate_sha256": "b82a6dfba24cb7bd59718ba1231e6d284090dc53e350b6029c5646ef34cd5919",
+      "byte_identical": false
+    },
+    {
+      "relative": "radiance.py",
+      "baseline_sha256": "17df4243fe67f087e157e044de90a41b8ab696ec511552845be7602ab587c207",
+      "candidate_sha256": "17df4243fe67f087e157e044de90a41b8ab696ec511552845be7602ab587c207",
+      "byte_identical": true
+    },
+    {
+      "relative": "raw.py",
+      "baseline_sha256": "986f6b868df9bd9015db0096c35a9e6a83255902bf272963020410518617963d",
+      "candidate_sha256": "44c1053d4d96f958b88338731c3dfb62352eac1be5714df649268f9ef3d2ccfa",
+      "byte_identical": false
+    },
+    {
+      "relative": "resources.py",
+      "baseline_sha256": "6411c270d8c76fd891413395d08cb6b6dddc972e9feeb9666b7dc5f49990e1d5",
+      "candidate_sha256": "6411c270d8c76fd891413395d08cb6b6dddc972e9feeb9666b7dc5f49990e1d5",
+      "byte_identical": true
     }
   ],
+  "retained_computation_resources_byte_identical": true,
+  "gpu_context_cache": false,
+  "timing_compliance": "Pending; existing timers include repeated GPU setup, and physical timer also includes I/O",
+  "final_freeze": false,
+  "gpu_acceptance": "not run",
+  "real_data_smoke": "not run",
   "public_release": false,
   "doi": null,
   "citation_creators_confirmed": false,
-  "data": "synthetic only; no actual PAR or spectral archives"
+  "data": "synthetic fixtures only; no real PAR or measured-spectrum arrays"
 }

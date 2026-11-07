@@ -6,6 +6,8 @@ build/
 dist/
 *.egg-info/
 ci-results/
+e0-results/
+.e0-install/
 *.par
 *.npz
 *.npy

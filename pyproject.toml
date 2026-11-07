@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "voigt-radiance"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finite-support Voigt spectra and multilayer LTE radiance on CPU and OpenCL"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -27,4 +27,4 @@ where = ["src"]
 license-files = ["LICENSE", "src/voigt_radiance/_vendor/THIRD_PARTY_NOTICES.txt"]
 
 [tool.setuptools.package-data]
-voigt_radiance = ["data/*.json", "data/*.csv", "_vendor/source_identity.json", "_vendor/THIRD_PARTY_NOTICES.txt", "_vendor/opencl/*.c", "_vendor/opencl/*.h", "_vendor/opencl/*.cl"]
+voigt_radiance = ["data/*.json", "data/*.csv", "_vendor/source_identity.json", "_vendor/THIRD_PARTY_NOTICES.txt", "_vendor/opencl/*.c", "_vendor/opencl/*.h"]

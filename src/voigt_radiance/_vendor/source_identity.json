@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "scope": "current transient raw CPU/GPU and research HAPI physical preparation sources; no kernel arithmetic changes",
+  "scope": "v0.2.0 candidate: native atomic and native block resources and physical preparation; retained computation resource bytes unchanged from v0.1.0",
   "files": [
     {
       "name": "GAASOpenCL.py",
@@ -77,34 +77,6 @@
       "adaptations": []
     },
     {
-      "name": "raw_block_split.py",
-      "directory": "opencl",
-      "source": "src/gaas/pyOpenclVersion/opencl/raw_block_split.py",
-      "original": {
-        "bytes": 25272,
-        "sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c"
-      },
-      "packaged": {
-        "bytes": 25272,
-        "sha256": "5b56bdd36c2af08c57c43d8d4c742494d3502befef53b7f718b959cd3a57189c"
-      },
-      "adaptations": []
-    },
-    {
-      "name": "raw_block_split.cl",
-      "directory": "opencl",
-      "source": "src/gaas/pyOpenclVersion/opencl/raw_block_split.cl",
-      "original": {
-        "bytes": 7289,
-        "sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a"
-      },
-      "packaged": {
-        "bytes": 7289,
-        "sha256": "d2e1b0025a40e0e377f87e202498d9b910a16ad6fa5121afcc5985fc36223e2a"
-      },
-      "adaptations": []
-    },
-    {
       "name": "grid.py",
       "directory": "physical",
       "source": "spectral/core/grid.py",
@@ -162,5 +134,10 @@
         "extract the two PAR identity/numeric parsing definitions unchanged; exclude research backend imports"
       ]
     }
-  ]
+  ],
+  "baseline": {
+    "tag": "pre-split-removal",
+    "commit": "04686a87affb7090e66714677f88d3d1506c59d4",
+    "package_version": "0.1.0"
+  }
 }
