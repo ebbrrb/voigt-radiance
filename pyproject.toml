@@ -24,7 +24,7 @@ voigt-radiance = "voigt_radiance.cli:main"
 where = ["src"]
 
 [tool.setuptools]
-license-files = ["LICENSE", "src/voigt_radiance/_vendor/THIRD_PARTY_NOTICES.txt"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.txt"]
 
 [tool.setuptools.package-data]
 voigt_radiance = ["data/*.json", "data/*.csv", "_vendor/source_identity.json", "_vendor/THIRD_PARTY_NOTICES.txt", "_vendor/opencl/*.c", "_vendor/opencl/*.h"]

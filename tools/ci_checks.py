@@ -49,7 +49,7 @@ def main():
     code = 0
     if args.action == 'cpu':
         import pytest
-        code = pytest.main([str(ROOT / 'tests'), '-q', '--import-mode=importlib',
+        code = pytest.main([str(ROOT / 'tests'), '-q', '--import-mode=prepend',
             '-p', 'no:cacheprovider', '--junitxml=' + str(out / 'cpu.xml')])
     else:
         import numpy as np

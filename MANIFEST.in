@@ -1,9 +1,9 @@
 include build_backend.py
 include README.md
 include LICENSE
-include CITATION.cff
+include THIRD_PARTY_NOTICES.txt
 include CHANGELOG.md
-include RELEASE_PREPARATION.json
+include SHA256SUMS
 include .gitignore
 include .gitattributes
 recursive-include examples *.py

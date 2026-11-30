@@ -1,8 +1,8 @@
 MIT License
 
-Copyright remains with the respective contributors. The vendored GAAS and
-Faddeeva copyright notices are reproduced in
-src/gaas_h_delivery/_vendor/THIRD_PARTY_NOTICES.txt and in the kernel sources.
+Copyright remains with the respective contributors. Third-party notices for GAAS, the
+Faddeeva implementation and FreeBSD-derived code are reproduced in
+THIRD_PARTY_NOTICES.txt and in the bundled kernel sources.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
