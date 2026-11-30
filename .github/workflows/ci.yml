@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.12.14'
+          python-version: '3.12'
       - run: python -m pip install build
       - run: python -m build --wheel --outdir dist
       - run: python tools/ci_checks.py install
@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.12.14'
+          python-version: '3.12'
       - run: python -m pip install build 'pyopencl[pocl]==2026.1.4'
       - run: python -m build --wheel --outdir dist
       - run: python tools/ci_checks.py install
